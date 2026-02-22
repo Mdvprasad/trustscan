@@ -1,0 +1,195 @@
+import { Injectable } from '@nestjs/common';
+import PDFDocument from 'pdfkit';
+import { Scan, IssueSeverity, ScanQuality } from '@security-check-mvp/shared';
+
+@Injectable()
+export class PdfService {
+  private readonly brandColor = '#2563eb';
+  private readonly textDark = '#18181b';
+  private readonly textMuted = '#71717a';
+  private readonly lineColor = '#e4e4e7';
+
+  generateReport(scan: Scan): PDFKit.PDFDocument {
+    const doc = new PDFDocument({
+      size: 'A4',
+      margins: { top: 50, bottom: 50, left: 50, right: 50 },
+    });
+
+    const pageWidth = doc.page.width - 100;
+
+    // ──────────── Header bar ────────────
+    doc.rect(0, 0, doc.page.width, 80).fill(this.brandColor);
+    doc.fontSize(22).fillColor('#ffffff').text('SecCheck', 50, 28, { continued: false });
+    doc.fontSize(10).fillColor('#bfdbfe').text('Security Scan Report', 50, 52);
+
+    doc.y = 100;
+
+    // ──────────── Blocked warning ────────────
+    if (scan.meta.scanQuality === ScanQuality.BLOCKED) {
+      doc.rect(50, doc.y, pageWidth, 40).fill('#fef2f2');
+      doc.rect(50, doc.y, 4, 40).fill('#ef4444');
+      doc.fontSize(10).fillColor('#991b1b').text(
+        'Automated scan blocked by bot protection. Results may be incomplete.',
+        62, doc.y + 13,
+        { width: pageWidth - 20 },
+      );
+      doc.y += 55;
+    }
+
+    // ──────────── Scan Overview ────────────
+    this.sectionTitle(doc, 'Scan Overview');
+
+    const overviewItems = [
+      ['URL', scan.url],
+      ['Scan ID', scan.id],
+      ['Status', scan.status.toUpperCase()],
+      ['Score', `${scan.score ?? 'N/A'} / 100${this.getGradeLabel(scan.score)}`],
+      ['Scan Quality', this.getScanQualityLabel(scan.meta.scanQuality)],
+      ['Timestamp', new Date(scan.createdAt).toLocaleString()],
+    ];
+
+    overviewItems.forEach(([label, value]) => {
+      this.labelValueRow(doc, label, value, pageWidth);
+    });
+
+    doc.moveDown(0.5);
+    this.divider(doc, pageWidth);
+
+    // ──────────── Summary ────────────
+    this.sectionTitle(doc, 'Summary');
+
+    const high = scan.issueSummary?.high ?? scan.issues.filter(i => i.severity === IssueSeverity.HIGH).length;
+    const medium = scan.issueSummary?.medium ?? scan.issues.filter(i => i.severity === IssueSeverity.MEDIUM).length;
+    const low = scan.issueSummary?.low ?? scan.issues.filter(i => i.severity === IssueSeverity.LOW).length;
+
+    const summaryY = doc.y;
+    const colWidth = pageWidth / 3;
+
+    // High
+    doc.fontSize(24).fillColor('#dc2626').text(`${high}`, 50, summaryY, { width: colWidth, align: 'center' });
+    doc.fontSize(9).fillColor(this.textMuted).text('HIGH', 50, summaryY + 28, { width: colWidth, align: 'center' });
+
+    // Medium
+    doc.fontSize(24).fillColor('#d97706').text(`${medium}`, 50 + colWidth, summaryY, { width: colWidth, align: 'center' });
+    doc.fontSize(9).fillColor(this.textMuted).text('MEDIUM', 50 + colWidth, summaryY + 28, { width: colWidth, align: 'center' });
+
+    // Low
+    doc.fontSize(24).fillColor('#2563eb').text(`${low}`, 50 + colWidth * 2, summaryY, { width: colWidth, align: 'center' });
+    doc.fontSize(9).fillColor(this.textMuted).text('LOW', 50 + colWidth * 2, summaryY + 28, { width: colWidth, align: 'center' });
+
+    doc.y = summaryY + 50;
+    doc.moveDown(0.5);
+    this.divider(doc, pageWidth);
+
+    // ──────────── Issues ────────────
+    if (scan.issues.length > 0) {
+      this.sectionTitle(doc, `Issues Found (${scan.issues.length})`);
+
+      scan.issues.forEach((issue, index) => {
+        // Check if we need a new page (leave room for at least 120pt)
+        if (doc.y > doc.page.height - 150) {
+          doc.addPage();
+        }
+
+        const severityColor = this.getSeverityColor(issue.severity);
+        const severityTag = `[${issue.severity.toUpperCase()}]`;
+
+        // Issue title
+        doc.fontSize(12).fillColor(severityColor).text(severityTag, { continued: true });
+        doc.fillColor(this.textDark).text(`  ${issue.title}`);
+        doc.moveDown(0.3);
+
+        // Description
+        doc.fontSize(10).fillColor(this.textMuted).text(issue.description, {
+          width: pageWidth,
+        });
+        doc.moveDown(0.3);
+
+        // Recommendation
+        doc.fontSize(9).fillColor(this.brandColor).text('Recommendation:', { continued: false });
+        doc.fontSize(10).fillColor(this.textDark).text(issue.recommendation, {
+          width: pageWidth,
+        });
+
+        doc.moveDown(0.8);
+
+        // Light divider between issues
+        if (index < scan.issues.length - 1) {
+          this.lightDivider(doc, pageWidth);
+          doc.moveDown(0.5);
+        }
+      });
+    } else {
+      this.sectionTitle(doc, 'Issues');
+      doc.fontSize(12).fillColor('#16a34a').text('No issues found. Your website looks secure.', { align: 'center' });
+      doc.moveDown();
+    }
+
+    // ──────────── Footer ────────────
+    doc.moveDown(2);
+    this.divider(doc, pageWidth);
+    doc.moveDown(0.5);
+    doc.fontSize(8).fillColor(this.textMuted).text(
+      `Generated by SecCheck  |  ${new Date().toLocaleString()}`,
+      { align: 'center' },
+    );
+
+    doc.end();
+    return doc;
+  }
+
+  private sectionTitle(doc: PDFKit.PDFDocument, title: string) {
+    doc.moveDown(0.5);
+    doc.fontSize(14).fillColor(this.textDark).text(title, { underline: false });
+    doc.moveDown(0.5);
+  }
+
+  private labelValueRow(doc: PDFKit.PDFDocument, label: string, value: string, _pageWidth: number) {
+    doc.fontSize(10).fillColor(this.textMuted).text(`${label}:`, { continued: true });
+    doc.fillColor(this.textDark).text(`  ${value}`);
+    doc.moveDown(0.2);
+  }
+
+  private divider(doc: PDFKit.PDFDocument, pageWidth: number) {
+    doc.moveTo(50, doc.y).lineTo(50 + pageWidth, doc.y).strokeColor(this.lineColor).lineWidth(1).stroke();
+    doc.moveDown(0.3);
+  }
+
+  private lightDivider(doc: PDFKit.PDFDocument, pageWidth: number) {
+    doc.moveTo(50, doc.y).lineTo(50 + pageWidth, doc.y).strokeColor('#f4f4f5').lineWidth(0.5).stroke();
+  }
+
+  private getGradeLabel(score: number | null): string {
+    if (score === null) return '';
+    if (score >= 90) return '  (Excellent)';
+    if (score >= 75) return '  (Good)';
+    if (score >= 55) return '  (Needs Attention)';
+    return '  (High Risk)';
+  }
+
+  private getSeverityColor(severity: IssueSeverity): string {
+    switch (severity) {
+      case IssueSeverity.HIGH:
+        return '#dc2626';
+      case IssueSeverity.MEDIUM:
+        return '#d97706';
+      case IssueSeverity.LOW:
+        return '#2563eb';
+      default:
+        return '#18181b';
+    }
+  }
+
+  private getScanQualityLabel(quality?: ScanQuality): string {
+    switch (quality) {
+      case ScanQuality.GOOD:
+        return 'GOOD (Full Scan)';
+      case ScanQuality.PARTIAL:
+        return 'PARTIAL (Limited Scan)';
+      case ScanQuality.BLOCKED:
+        return 'BLOCKED (Bot Protection Detected)';
+      default:
+        return 'UNKNOWN';
+    }
+  }
+}
