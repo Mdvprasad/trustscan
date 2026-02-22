@@ -11,7 +11,7 @@
     "dev:api": "npm run dev --workspace=apps/api",
     "dev:worker": "npm run dev --workspace=apps/worker",
     "dev": "concurrently \"npm run dev:api\" \"npm run dev:worker\" \"npm run dev:web\"",
-    "build": "npm run build -w @security-check-mvp/shared && npm run build -w @security-check-mvp/api"
+    "build": "npm run build -w @security-check-mvp/shared && npm run build -w @security-check-mvp/api",
     "docker:up": "docker compose up -d",
     "docker:down": "docker compose down",
     "prisma:migrate": "npm run prisma:migrate --workspace=apps/api",
