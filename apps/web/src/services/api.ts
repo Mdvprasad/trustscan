@@ -5,7 +5,7 @@ import {
   GetRecentScansResponse,
 } from '@security-check-mvp/shared';
 
-const API_BASE_URL = 'http://localhost:3001';
+const API_BASE_URL = import.meta.env.VITE_API_URL;
 
 export class ApiClient {
   static async createScan(data: CreateScanDto): Promise<CreateScanResponse> {
