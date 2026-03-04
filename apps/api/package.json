@@ -25,7 +25,7 @@
     "class-transformer": "^0.5.1",
     "@paralleldrive/cuid2": "^2.2.2",
     "@types/node": "^20.10.6",
-    "@types/pdfkit": "^0.13.4",
+    "@types/pdfkit": "^0.13.4"
   },
   "devDependencies": {
     "@nestjs/cli": "^10.2.1",
