@@ -9,14 +9,12 @@ interface ScanResultsProps {
 }
 
 export function ScanResults({ scan, onScanUpdated }: ScanResultsProps) {
-  const [polling, setPolling] = useState(false);
 
   useEffect(() => {
     if (
       scan.status === ScanStatus.QUEUED ||
       scan.status === ScanStatus.RUNNING
     ) {
-      setPolling(true);
       const interval = setInterval(async () => {
         try {
           const updatedScan = await ApiClient.getScan(scan.id);
@@ -26,11 +24,10 @@ export function ScanResults({ scan, onScanUpdated }: ScanResultsProps) {
             updatedScan.status === ScanStatus.COMPLETED ||
             updatedScan.status === ScanStatus.FAILED
           ) {
-            setPolling(false);
             clearInterval(interval);
           }
         } catch (error) {
-          console.error('Error polling scan:', error);
+          console.error('Error in scan:', error);
         }
       }, 1000);
 
