@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react';
+import { useEffect } from 'react';
 import { Scan, ScanStatus } from '@security-check-mvp/shared';
 import { ApiClient } from '../services/api';
 import { IssueCard } from './IssueCard';
