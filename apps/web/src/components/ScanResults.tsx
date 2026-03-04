@@ -1,7 +1,6 @@
 import { useEffect, useState } from 'react';
 import { Scan, ScanStatus } from '@security-check-mvp/shared';
 import { ApiClient } from '../services/api';
-import { ScoreCard } from './ScoreCard';
 import { IssueCard } from './IssueCard';
 
 interface ScanResultsProps {
@@ -72,7 +71,7 @@ export function ScanResults({ scan, onScanUpdated }: ScanResultsProps) {
           </div>
         </div>
 
-        {scan.score !== null && <ScoreCard score={scan.score} />}
+        {scan.score !== null && <div className="text-3xl font-bold">{scan.score}</div>}
 
         {scan.status === ScanStatus.COMPLETED && (
           <button
