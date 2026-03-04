@@ -1,5 +1,5 @@
-import ScanForm from "../components/ScanForm";
-import ScanResults from "../components/ScanResults";
+import { ScanForm } from "../components/ScanForm";
+import { ScanResults } from "../components/ScanResults";
 
 export default function ScanPage() {
   return (
