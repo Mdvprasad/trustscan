@@ -23,6 +23,6 @@ import { SecurityChecker } from './security-checker.service';
     }),
   ],
   controllers: [ScansController],
-  providers: [PrismaService, ScansService, PdfService, ScanProcessor, SecurityCheckerService],
+  providers: [PrismaService, ScansService, PdfService, ScanProcessor, SecurityChecker],
 })
 export class AppModule {}
