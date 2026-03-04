@@ -1,5 +1,5 @@
 {
-  "outputDirectory": "apps/web/dist",
+  "outputDirectory": "dist",
   "buildCommand": "npm install && npm run build -w @security-check-mvp/shared && npm run build -w @security-check-mvp/web",
   "routes": [
     { "handle": "filesystem" },
