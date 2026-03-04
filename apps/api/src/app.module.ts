@@ -6,7 +6,7 @@ import { ScansController } from './scans.controller';
 import { ScansService } from './scans.service';
 import { PdfService } from './pdf.service';
 import { ScanProcessor } from './scan.processor';
-import { SecurityCheckerService } from './security-checker.service';
+import { SecurityChecker } from './security-checker.service';
 
 @Module({
   imports: [
