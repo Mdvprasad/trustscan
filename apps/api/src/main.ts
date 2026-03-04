@@ -23,9 +23,3 @@ async function bootstrap() {
 }
 
 bootstrap();
-
-
-// Health check endpoint
-app.get('/health', (req, res) => {
-  res.status(200).json({ status: 'ok', service: 'TrustScan API' });
-});
