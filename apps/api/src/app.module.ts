@@ -6,6 +6,7 @@ import { ScansController } from './scans.controller';
 import { ScansService } from './scans.service';
 import { PdfService } from './pdf.service';
 import { ScanProcessor } from './scan.processor';
+import { SecurityCheckerService } from './security-checker.service';
 
 @Module({
   imports: [
@@ -22,6 +23,6 @@ import { ScanProcessor } from './scan.processor';
     }),
   ],
   controllers: [ScansController],
-  providers: [PrismaService, ScansService, PdfService, ScanProcessor],
+  providers: [PrismaService, ScansService, PdfService, ScanProcessor, SecurityCheckerService],
 })
 export class AppModule {}
