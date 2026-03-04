@@ -21,6 +21,6 @@ import { PdfService } from './pdf.service';
     }),
   ],
   controllers: [ScansController],
-  providers: [PrismaService, ScansService, PdfService],
+  providers: [PrismaService, ScansService, PdfService, ScanProcessor],
 })
 export class AppModule {}
