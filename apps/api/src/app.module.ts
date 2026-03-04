@@ -5,6 +5,7 @@ import { PrismaService } from './prisma.service';
 import { ScansController } from './scans.controller';
 import { ScansService } from './scans.service';
 import { PdfService } from './pdf.service';
+import { ScanProcessor } from './scan.processor';
 
 @Module({
   imports: [
