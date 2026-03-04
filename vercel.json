@@ -1,7 +1,8 @@
 {
   "buildCommand": "npm install --workspaces && npm run build -w @security-check-mvp/shared && npm run build -w @security-check-mvp/web",
   "outputDirectory": "dist",
-  "rewrites": [
-    { "source": "/(.*)", "destination": "/index.html" }
+  "routes": [
+    { "handle": "filesystem" },
+    { "src": "/(.*)", "dest": "/index.html" }
   ]
 }
